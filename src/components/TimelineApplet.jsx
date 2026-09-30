@@ -7,7 +7,6 @@ import {
   PopoverTrigger,
   PopoverContent,
 } from "@/components/ui/popover";
-import DownloadIcon from "../assets/DownloadIcon.svg";
 import InfoIcon from "../assets/InfoIcon.svg";
 
 /** Shared shell for timelines: source states, loading, header actions and visibility. */
@@ -17,7 +16,6 @@ function TimelineApplet({
   required,
   loading,
   badgeAriaLabel,
-  downloadAriaLabel,
   infoAriaLabel,
   information,
   children,
@@ -39,17 +37,6 @@ function TimelineApplet({
       }
       actions={
         <>
-          <Popover>
-            <PopoverTrigger
-              className="min-w-4 cursor-pointer"
-              aria-label={downloadAriaLabel}
-            >
-              <img src={DownloadIcon} alt="Download" />
-            </PopoverTrigger>
-            <PopoverContent className="bg-black text-white text-sm border-yellow-700">
-              This is a placeholder for the download/export button.
-            </PopoverContent>
-          </Popover>
           <Popover>
             <PopoverTrigger
               className="min-w-4 cursor-pointer"
