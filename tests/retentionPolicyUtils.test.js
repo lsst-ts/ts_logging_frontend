@@ -4,7 +4,6 @@ import {
   getAvailableDayObsRange,
   isDateInRetentionRange,
 } from "../src/utils/retentionPolicyUtils";
-import { DateTime } from "luxon";
 
 vi.mock("../src/utils/utils", async (importOriginal) => ({
   ...(await importOriginal()),
@@ -19,7 +18,6 @@ vi.mock("../src/utils/appConfig", () => ({
 }));
 
 import { getSiteConfig } from "../src/utils/utils";
-DateTime;
 describe("getRetentionPolicy", () => {
   const originalWindow = globalThis.window;
 
