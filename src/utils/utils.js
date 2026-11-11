@@ -391,7 +391,7 @@ const getDataLogUrl = ({
 
   searchParams.set("selectedExposureId", String(exposureId));
 
-  const baseUrl = "/nightlydigest/data-log";
+  const baseUrl = `${import.meta.env.BASE_URL}data-log`;
   const queryStr = searchParams.toString();
 
   return `${baseUrl}${queryStr ? `?${queryStr}` : ""}`;
