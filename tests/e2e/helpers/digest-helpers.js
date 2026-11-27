@@ -67,10 +67,7 @@ export async function tooltipForTrigger(page, trigger) {
  * @param {string} title - The applet's CardTitle text.
  */
 export async function openAppletInfo(page, title) {
-  await appletCard(page, title)
-    .locator("[data-slot='card-header'] button")
-    .nth(1)
-    .click();
+  await appletCardActions(page, title).locator("button").nth(1).click();
 }
 
 /**
@@ -116,6 +113,19 @@ export function appletCard(page, title) {
       has: page.locator("[data-slot='card-title']", { hasText: title }),
     })
     .first();
+}
+
+/**
+ * Locator for an applet card's actions menu in its card header.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} title - The applet's CardTitle text.
+ * @returns {import('@playwright/test').Locator}
+ */
+export function appletCardActions(page, title) {
+  return appletCard(page, title)
+    .locator("[data-slot='card-header'] > *")
+    .last();
 }
 
 /**
