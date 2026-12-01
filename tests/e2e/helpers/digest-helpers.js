@@ -65,9 +65,10 @@ export async function tooltipForTrigger(page, trigger) {
  *
  * @param {import('@playwright/test').Page} page
  * @param {string} title - The applet's CardTitle text.
+ * @param {number} [nthButton=1] - The index of the button to click within the applet's actions menu. Defaults to 1 (the info button, in majority of cases).
  */
-export async function openAppletInfo(page, title) {
-  await appletCardActions(page, title).locator("button").nth(1).click();
+export async function openAppletInfo(page, title, nthButton = 1) {
+  await appletCardActions(page, title).locator("button").nth(nthButton).click();
 }
 
 /**
