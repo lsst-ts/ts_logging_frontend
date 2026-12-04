@@ -268,7 +268,7 @@ export const buildTimelineGraphicElements = (
         x: pixelX,
         y: gridBottom + TIMELINE_DIMENSIONS.DIST_BELOW_X_AXIS,
         style: {
-          text: dayobsAtMidnight(dt, "yyyy-LL-dd"),
+          text: `${dayobsAtMidnight(dt, "yyyy-LL-dd")} (UTC)`,
           textAlign: "center",
           fill: TIMELINE_COLORS.DAYOBS_LABEL,
           fontSize: TIMELINE_DIMENSIONS.LABEL_TEXT_SIZE,
