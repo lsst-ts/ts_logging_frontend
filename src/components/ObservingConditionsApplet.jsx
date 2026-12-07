@@ -49,9 +49,15 @@ import {
   millisToHHmm,
   isoToUTC,
   utcDateTimeStrToTAIMillis,
+  TAI_OFFSET_SECONDS,
 } from "@/utils/timeUtils";
 
-import { DEFAULT_PIXEL_SCALE_MEDIAN, PSF_SIGMA_FACTOR } from "@/utils/utils";
+import {
+  DEFAULT_PIXEL_SCALE_MEDIAN,
+  PSF_SIGMA_FACTOR,
+  getContextFeedUrl,
+  TELESCOPE_PREFIXES,
+} from "@/utils/utils";
 
 // Constants for gap detection
 const GAP_THRESHOLD = 5 * 60 * 1000;
@@ -269,20 +275,49 @@ function ObservingConditionsBody({
   hoveredExposureIds = null,
 }) {
   const displayState = useAppletState();
+  const [activePoint, setActivePoint] = useState(null);
 
   // Router and search params for context menu navigation
   const search = useSearch({ from: "/" });
+
+  // Build ±5 min Context Feed URL when a point is active
+  const contextFeedPointUrl = useMemo(() => {
+    if (!activePoint?.obs_start_dt || !activePoint?.day_obs) return null;
+    const telescope = activePoint.exposure_name
+      ? TELESCOPE_PREFIXES[activePoint.exposure_name.slice(0, 2)] ?? ""
+      : "";
+    if (!telescope) return null;
+
+    // need to convert the tai time to utc time for the link to the context feed
+    const utcSelectedMillis =
+      activePoint.obs_start_dt - TAI_OFFSET_SECONDS * 1000;
+
+    return getContextFeedUrl(
+      telescope,
+      activePoint.day_obs,
+      utcSelectedMillis,
+      600,
+    );
+  }, [activePoint]);
 
   // Context menu items for navigation
   const contextMenuItems = [
     ...(isScientificNightlyDigest
       ? []
       : [
-          {
-            label: "View Context Feed",
-            to: "/context-feed",
-            search,
-          },
+          // use the point-specific context-feed when it is available
+          contextFeedPointUrl
+            ? {
+                label: "View Context Feed",
+                onClick: () => {
+                  window.location.assign(contextFeedPointUrl);
+                },
+              }
+            : {
+                label: "View Context Feed",
+                to: "/context-feed",
+                search,
+              },
         ]),
     {
       label: "View Plots",
@@ -880,6 +915,7 @@ function ObservingConditionsBody({
                             ? DIMMED_OPACITY_ZP
                             : dotOpacity(payload.exposure_id, opacity[band])
                         }
+                        onMouseEnter={() => setActivePoint(payload)}
                       />
                     )}
                     activeDot={hoveredExposureIds !== null ? false : undefined}
@@ -931,6 +967,7 @@ function ObservingConditionsBody({
                             ? DIMMED_OPACITY_SEEING
                             : 1
                       }
+                      onMouseEnter={() => setActivePoint(payload)}
                     />
                   )}
                   yAxisId="left"
