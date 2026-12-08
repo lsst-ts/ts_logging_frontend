@@ -184,7 +184,7 @@ export const DATATABLE_PAGES = [
     },
     selection: {
       urlParam: "selectedTime",
-      clickColumn: "Name",
+      clickColumn: "Event Type",
       // The time accessor returns microseconds since the epoch.
       firstRowValue: "1767297600000000",
       firstRowText: "BLOCK-T249",
