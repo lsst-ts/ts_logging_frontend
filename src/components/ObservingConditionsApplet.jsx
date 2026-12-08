@@ -1,4 +1,10 @@
-import React, { useMemo, useRef, useState, useCallback } from "react";
+import React, {
+  useMemo,
+  useRef,
+  useState,
+  useCallback,
+  useEffect,
+} from "react";
 import { useSearch } from "@tanstack/react-router";
 import AppletCard, { useAppletState } from "@/components/AppletCard";
 import {
@@ -64,11 +70,26 @@ const DIMMED_OPACITY_SEEING = 0.06;
 
 const BANDS = ["u", "g", "r", "i", "z", "y"];
 
-const CustomTooltip = ({ active, payload, label, xDomain }) => {
+const CustomTooltip = ({ active, payload, label, xDomain, onPointChange }) => {
   const dataKeyTitles = {
     psf_median: "PSF FWHM",
     zero_point_median: "Zero Point Median",
   };
+
+  // Sync the active hover-popup point payload so right-click navigation uses the displayed point
+  useEffect(() => {
+    if (!onPointChange) return;
+    if (
+      !active ||
+      !payload ||
+      !payload.length ||
+      (xDomain && (label < xDomain[0] || label > xDomain[1]))
+    ) {
+      onPointChange(null);
+      return;
+    }
+    onPointChange(payload[0]?.payload ?? null);
+  }, [active, payload, label, xDomain, onPointChange]);
 
   if (!active || !payload || !payload.length) return null;
 
@@ -270,30 +291,41 @@ function ObservingConditionsBody({
   hoveredExposureIds = null,
 }) {
   const displayState = useAppletState();
-  const [activePoint, setActivePoint] = useState(null);
+
+  // Track the point currently shown in the hover popup
+  const [hoveredTooltipPoint, setHoveredTooltipPoint] = useState(null);
+  // Lock the target point on right-click so moving to the menu doesn't change it
+  const [contextMenuPoint, setContextMenuPoint] = useState(null);
+
+  // Update hovered point state as the tooltip payload changes
+  const handleTooltipPointChange = useCallback((point) => {
+    setHoveredTooltipPoint(point);
+  }, []);
+
+  // Freeze the active tooltip point when opening the context menu
+  const handleChartContextMenu = useCallback(() => {
+    if (hoveredTooltipPoint) {
+      setContextMenuPoint(hoveredTooltipPoint);
+    }
+  }, [hoveredTooltipPoint]);
 
   // Router and search params for context menu navigation
   const search = useSearch({ from: "/" });
 
-  // Build ±5 min Context Feed URL when a point is active
+  // Build ±5 min Context Feed URL on the hovered over point
   const contextFeedPointUrl = useMemo(() => {
-    if (!activePoint?.obs_start_dt || !activePoint?.day_obs) return null;
-    const telescope = activePoint.exposure_name
-      ? TELESCOPE_PREFIXES[activePoint.exposure_name.slice(0, 2)] ?? ""
+    const point = contextMenuPoint ?? hoveredTooltipPoint;
+    if (!point?.obs_start_dt || !point?.day_obs) return null;
+    const telescope = point.exposure_name
+      ? TELESCOPE_PREFIXES[point.exposure_name.slice(0, 2)] ?? ""
       : "";
     if (!telescope) return null;
 
     // need to convert the tai time to utc time for the link to the context feed
-    const utcSelectedMillis =
-      activePoint.obs_start_dt - TAI_OFFSET_SECONDS * 1000;
+    const utcSelectedMillis = point.obs_start_dt - TAI_OFFSET_SECONDS * 1000;
 
-    return getContextFeedUrl(
-      telescope,
-      activePoint.day_obs,
-      utcSelectedMillis,
-      600,
-    );
-  }, [activePoint]);
+    return getContextFeedUrl(telescope, point.day_obs, utcSelectedMillis, 600);
+  }, [contextMenuPoint, hoveredTooltipPoint]);
 
   // Context menu items for navigation
   const contextMenuItems = [
@@ -738,6 +770,7 @@ function ObservingConditionsBody({
       <ContextMenuWrapper menuItems={contextMenuItems} className="h-full">
         <div
           className="h-full overflow-visible"
+          onContextMenu={handleChartContextMenu}
           onMouseDown={(e) => {
             if (e.detail > 1) e.preventDefault();
           }}
@@ -876,7 +909,11 @@ function ObservingConditionsBody({
                 />
                 <ChartTooltip
                   content={(props) => (
-                    <CustomTooltip {...props} xDomain={xDomain} />
+                    <CustomTooltip
+                      {...props}
+                      xDomain={xDomain}
+                      onPointChange={handleTooltipPointChange}
+                    />
                   )}
                   cursor={{ strokeDasharray: "3 3", stroke: "#ffffff" }}
                   allowEscapeViewBox={{ x: false, y: false }}
@@ -910,7 +947,6 @@ function ObservingConditionsBody({
                             ? DIMMED_OPACITY_ZP
                             : dotOpacity(payload.exposure_id, opacity[band])
                         }
-                        onMouseEnter={() => setActivePoint(payload)}
                       />
                     )}
                     activeDot={hoveredExposureIds !== null ? false : undefined}
@@ -962,7 +998,6 @@ function ObservingConditionsBody({
                             ? DIMMED_OPACITY_SEEING
                             : 1
                       }
-                      onMouseEnter={() => setActivePoint(payload)}
                     />
                   )}
                   yAxisId="left"
