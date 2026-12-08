@@ -4,7 +4,7 @@ import { formatCellValue, getDataLogUrl } from "@/utils/utils";
 
 /**
  * Renders a link to the datalog from the context feed
- * when it's a Simonui expousre.
+ * when it's a Simonyi expousre.
  */
 export default function ContextFeedToDataLogLink({
   exposureId,
