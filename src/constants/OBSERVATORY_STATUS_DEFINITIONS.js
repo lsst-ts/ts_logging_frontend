@@ -157,10 +157,10 @@ export const METRIC_STATES = SERIES_ORDER.filter(
 export const STATUS_CUMULATIVE_SERIES_ORDER = [
   "UNKNOWN",
   "IDLE",
-  "WEATHER",
   "DOWNTIME",
   "OPERATIONAL",
   "FAULT",
+  "WEATHER",
 ];
 
 /**
@@ -201,6 +201,7 @@ export const STATUS_CUMULATIVE_LEGEND_LABELS = {
 
 /**
  * Opacity mapping for states
+ * Make weather the default color if/when it's active
  */
 export const STATUS_CUMULATIVE_AREA_OPACITY = {
   UNKNOWN: 0.5,
