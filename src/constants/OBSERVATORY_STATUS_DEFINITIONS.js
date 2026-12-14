@@ -157,10 +157,10 @@ export const METRIC_STATES = SERIES_ORDER.filter(
 export const STATUS_CUMULATIVE_SERIES_ORDER = [
   "UNKNOWN",
   "IDLE",
-  "WEATHER",
   "DOWNTIME",
   "OPERATIONAL",
   "FAULT",
+  "WEATHER",
 ];
 
 /**
