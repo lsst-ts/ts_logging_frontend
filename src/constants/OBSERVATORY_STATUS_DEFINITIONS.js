@@ -201,7 +201,6 @@ export const STATUS_CUMULATIVE_LEGEND_LABELS = {
 
 /**
  * Opacity mapping for states
- * Make weather the default color if/when it's active
  */
 export const STATUS_CUMULATIVE_AREA_OPACITY = {
   UNKNOWN: 0.5,
