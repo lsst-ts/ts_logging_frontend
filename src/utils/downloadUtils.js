@@ -2,6 +2,10 @@ import Papa from "papaparse";
 
 const FILENAME_PREFIX = "nightlydigest";
 
+// Text a spreadsheet would run as a formula. Plain negative numbers such as
+// "-30.12" are excluded, so they stay numeric in the CSV.
+const FORMULA_PATTERN = /^(?:[=+@\t\r]|-(?!\d+(?:\.\d+)?$))/;
+
 /**
  * Columns identifying each exposure in exposure-based downloads.
  */
@@ -44,7 +48,7 @@ const toCsv = (rows, columns) => {
     columns.map((column) => toCsvCell(row[column.key])),
   );
 
-  return Papa.unparse({ fields, data }, { escapeFormulae: true });
+  return Papa.unparse({ fields, data }, { escapeFormulae: FORMULA_PATTERN });
 };
 
 /**

@@ -59,11 +59,17 @@ describe("downloadUtils", () => {
     });
 
     it("escapes string cells that a spreadsheet would treat as formulas", () => {
-      const rows = [{ text: "=SUM(A1)" }, { text: "-0.52" }];
+      const rows = [{ text: "=SUM(A1)" }, { text: "-1+SUM(A1)" }];
 
       expect(toCsv(rows, [{ key: "text" }])).toBe(
-        `text\r\n"'=SUM(A1)"\r\n"'-0.52"`,
+        `text\r\n"'=SUM(A1)"\r\n"'-1+SUM(A1)"`,
       );
+    });
+
+    it("leaves negative numbers formatted as text unescaped", () => {
+      const rows = [{ text: "-30.12" }, { text: "-5" }];
+
+      expect(toCsv(rows, [{ key: "text" }])).toBe("text\r\n-30.12\r\n-5");
     });
 
     it("leaves numeric cells unescaped", () => {
