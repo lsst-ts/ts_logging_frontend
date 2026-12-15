@@ -359,12 +359,6 @@ const getRubinTVUrl = (telescope, dayObs, seqNum) => {
   return `${baseUrl}/rubintv/${rubinTVSiteSuffix}/${instr}/event?channel_name=${channel}&date_str=${dateStr}&seq_num=${seqNum}`;
 };
 
-// Exposure name prefixes and their telescopes.
-const RUBINTV_TELESCOPE_PREFIXES = {
-  MC: "Simonyi",
-  AT: "AuxTel",
-};
-
 /**
  * Build the RubinTV URL for an exposure.
  *
@@ -400,7 +394,7 @@ const getRubinTVLinkUrl = ({ dayObs, seqNum, exposureName }) => {
     }
   }
   // Derive telescope from exposureName
-  const telescope = RUBINTV_TELESCOPE_PREFIXES[exposureName.slice(0, 2)] ?? "";
+  const telescope = TELESCOPE_PREFIXES[exposureName.slice(0, 2)] ?? "";
 
   return { url: getRubinTVUrl(telescope, dayObs, seqNum), telescope };
 };
