@@ -15,7 +15,6 @@ function ContextFeedTimelineApplet({
       required={required}
       loading={loading}
       badgeAriaLabel="Context feed data availability warning"
-      downloadAriaLabel="Download context feed data"
       infoAriaLabel="Context feed timeline information"
       information="A timeline of summit events, contextualized by narrative logs. Dragging over the chart selects a time range; double-clicking resets it. The selected range is reflected in the table below."
     >
