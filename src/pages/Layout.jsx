@@ -1,7 +1,12 @@
 import { SOURCE } from "@/constants/DATA_SOURCES";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { DateTime } from "luxon";
-import { Outlet, useRouter, useSearch } from "@tanstack/react-router";
+import {
+  Outlet,
+  useRouter,
+  useRouterState,
+  useSearch,
+} from "@tanstack/react-router";
 
 import { SidebarProvider } from "@/components/ui/sidebar.jsx";
 import { SidebarToggle } from "@/components/SidebarToggle.jsx";
@@ -12,6 +17,7 @@ import { isScientificNightlyDigest } from "@/utils/appConfig";
 import { dayObsIntToDateTime } from "@/utils/timeUtils";
 import { useHostConfig } from "@/contexts/HostConfigContext";
 import { useNotifications } from "@/hooks/useNotifications";
+import { resetLastModified } from "@/stores/lastModifiedStore";
 
 /**
  * Root layout shared by every page: the sidebar with the selected night, number of
@@ -25,6 +31,15 @@ export default function Layout({ children }) {
   const { startDayobs, endDayobs, telescope } = useSearch({
     from: "__root__",
   });
+
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  // A new page or data range means a new set of requests: forget the previous
+  // "Last data update" time. A layout effect runs before the pages' (passive) fetch
+  // effects, so their requests already belong to the new generation.
+  useLayoutEffect(() => {
+    resetLastModified();
+  }, [pathname, startDayobs, endDayobs, telescope]);
 
   const setQuery = (key, value) => {
     router.navigate({

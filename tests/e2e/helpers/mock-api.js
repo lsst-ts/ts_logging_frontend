@@ -54,6 +54,9 @@ const DEFAULT_MOCKS = {
  *
  * @param {import('@playwright/test').Page} page
  * @param {Record < string, object | string >} [overrides]
+ * @param {Object} [options]
+ * @param {Record<string, Record<string, string>>} [options.headers] - Extra
+ *   response headers per endpoint key, e.g. a `Last-Modified` time.
  *
  * @example
  * // Default fixtures
@@ -70,14 +73,24 @@ const DEFAULT_MOCKS = {
  * @example
  * // Mock an additional endpoint variant
  * await setupApiMocks(page, {"data-log?telescope=AUXTEL": {data_log: [] } });
+ *
+ * @example
+ * // Serve the almanac as if its file was generated at a given time
+ * await setupApiMocks(page, {}, {
+ *   headers: { almanac: { "Last-Modified": "Thu, 01 Jan 2026 14:19:39 GMT" } },
+ * });
  */
-export async function setupApiMocks(page, overrides = {}) {
+export async function setupApiMocks(
+  page,
+  overrides = {},
+  { headers = {} } = {},
+) {
   const mocks = { ...DEFAULT_MOCKS, ...overrides };
 
   for (const [key, value] of Object.entries(mocks)) {
     const data = typeof value === "string" ? loadFixture(value) : value;
     await page.route(`**/api/${key}**`, (route) =>
-      route.fulfill({ json: data }),
+      route.fulfill({ json: data, headers: headers[key] }),
     );
   }
 }

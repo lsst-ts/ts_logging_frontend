@@ -17,6 +17,9 @@ import {
   TooltipContent,
 } from "@/components/ui/tooltip";
 import { isScientificNightlyDigest } from "@/utils/appConfig";
+import { useLastModified } from "@/stores/lastModifiedStore";
+import { Info } from "lucide-react";
+import { DateTime } from "luxon";
 import RubinIcon from "../assets/RubinIcon.svg";
 import packageJson from "../../package.json";
 
@@ -39,6 +42,12 @@ export function AppSidebar({ ...props }) {
       abortController.abort();
     };
   }, []);
+
+  const lastModified = useLastModified();
+  const lastUpdateText = lastModified
+    ? // Shown in the viewer's local time zone.
+      DateTime.fromMillis(lastModified).toFormat("yyyy-MM-dd HH:mm")
+    : "—";
 
   const frontendVersionIsDevelop = packageJson.version === "develop";
   const backendVersionIsDevelop = backendVersion === "develop";
@@ -106,6 +115,30 @@ export function AppSidebar({ ...props }) {
                 <TooltipContent side="top" className="max-w-xs">
                   Questions? Please ask in the Support category of the Rubin
                   Community Forum, and Rubin staff will respond.
+                </TooltipContent>
+              </Tooltip>
+            </p>
+          )}
+          {isScientificNightlyDigest && (
+            <p className="flex items-center gap-1 pb-3">
+              <span>
+                Last data update: <strong>{lastUpdateText}</strong>
+              </span>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label="About data updates"
+                    className="hover:text-gray-700 cursor-pointer"
+                  >
+                    <Info className="size-3" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="max-w-xs">
+                  Data for date ranges that include the current night is
+                  refreshed approximately every hour. Past nights are generated
+                  once and rarely change. The time shown is the most recent
+                  update among the data on this page, shown in your local time.
                 </TooltipContent>
               </Tooltip>
             </p>
