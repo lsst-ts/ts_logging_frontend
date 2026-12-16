@@ -1,15 +1,25 @@
 import React from "react";
-import PropTypes from "prop-types";
 import { formatCellValue, getDataLogUrl } from "@/utils/utils";
 
 /**
  * Renders a link to the datalog from the context feed
- * when it's a Simonyi expousre.
+ * when it's a data exposure.
+ *
+ * @param {Object} props
+ * @param {string} props.exposureId - Exposure identifier for the observation.
+ * @param {string|number} props.dayObs - Observing day identifier in YYYYMMDD format.
+ * @param {number|null} props.obsStartTime - Observation start time in TAI ms
+ * @param {string} props.exposureName - Exposure name for the observation.
+ * @param {string} [props.telescope="Simonyi"] - Telescope identifier.
+ * @param {number} [props.windowSeconds=10] - Time window around the
+ *   observation in seconds.
+ *
  */
+
 export default function ContextFeedToDataLogLink({
   exposureId,
   dayObs,
-  obsStartTime, //in TAI milliseconds epoch
+  obsStartTime,
   exposureName,
   telescope = "Simonyi",
   windowSeconds = 10,
@@ -36,12 +46,3 @@ export default function ContextFeedToDataLogLink({
     </a>
   );
 }
-
-ContextFeedToDataLogLink.propTypes = {
-  exposureId: PropTypes.string,
-  dayObs: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-  obsStartTime: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-  exposureName: PropTypes.string.isRequired,
-  telescope: PropTypes.string,
-  windowSeconds: PropTypes.number,
-};
