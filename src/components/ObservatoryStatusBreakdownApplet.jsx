@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useSearch } from "@tanstack/react-router";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -12,9 +13,14 @@ import AppletCard, {
   EmptyDisplayState,
   useAppletState,
 } from "@/components/AppletCard";
-import { buildObservatoryStatusBreakdown } from "@/utils/obsStatusBreakdownUtils";
+import DownloadButton from "@/components/DownloadButton";
+import {
+  buildBreakdownDownloadData,
+  buildObservatoryStatusBreakdown,
+} from "@/utils/obsStatusBreakdownUtils";
+import { resolveDisplayState } from "@/utils/displayState";
+import { buildDownloadFilename, toCsv } from "@/utils/downloadUtils";
 
-import DownloadIcon from "../assets/DownloadIcon.svg";
 import InfoIcon from "../assets/InfoIcon.svg";
 
 /**
@@ -72,6 +78,9 @@ function ObservatoryStatusBreakdownApplet({
 }) {
   const [tableVisible, setTableVisible] = useState(true);
 
+  // useAppletState only works inside <AppletCard>, so resolve the state here.
+  const { state } = resolveDisplayState({ sources, required, loading });
+
   const breakdown = useMemo(
     () =>
       buildObservatoryStatusBreakdown({
@@ -81,6 +90,24 @@ function ObservatoryStatusBreakdownApplet({
       }),
     [almanacInfo, dayObsOpenDomeHours, obsStatusIntervals],
   );
+
+  const { startDayobs, endDayobs, telescope } = useSearch({
+    from: "/time-accounting",
+  });
+
+  // Download the hours for each exact state combination, per night.
+  const handleDownload = () => {
+    const { rows, columns } = buildBreakdownDownloadData(breakdown);
+    return {
+      content: toCsv(rows, columns),
+      filename: buildDownloadFilename(
+        "observatory-status-breakdown",
+        { telescope, startDayobs, endDayobs },
+        "csv",
+      ),
+      mimeType: "text/csv",
+    };
+  };
 
   return (
     <AppletCard
@@ -98,17 +125,10 @@ function ObservatoryStatusBreakdownApplet({
       }
       actions={
         <>
-          <Popover>
-            <PopoverTrigger
-              className="min-w-4 cursor-pointer"
-              aria-label="Download Observatory Status Breakdown data"
-            >
-              <img src={DownloadIcon} alt="Download" />
-            </PopoverTrigger>
-            <PopoverContent className="bg-black text-white text-sm border-yellow-700">
-              This is a placeholder for the download/export button.
-            </PopoverContent>
-          </Popover>
+          <DownloadButton
+            onDownload={handleDownload}
+            disabled={state !== "ready" || breakdown.dayObsValues.length === 0}
+          />
 
           <Popover>
             <PopoverTrigger

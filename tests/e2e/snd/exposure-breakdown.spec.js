@@ -76,7 +76,7 @@ test.describe("Scientific Nightly Digest — exposure breakdown", () => {
 
   test("the info popover does not mention BLOCK links", async ({ page }) => {
     await page.goto(DIGEST_URL);
-    await openAppletInfo(page, "Exposure Breakdown");
+    await openAppletInfo(page, "Exposure Breakdown", 0);
 
     await expect(page.getByText(/Hover over a bar/)).toBeVisible();
     await expect(page.getByText(/BLOCK documentation/)).toHaveCount(0);

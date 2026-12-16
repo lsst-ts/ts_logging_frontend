@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useSearch } from "@tanstack/react-router";
 import { Cell, Bar, BarChart, XAxis, YAxis } from "recharts";
 
 import { Button } from "@/components/ui/button";
@@ -15,9 +16,11 @@ import AppletCard, {
   useAppletState,
 } from "@/components/AppletCard";
 import { SOURCE } from "@/constants/DATA_SOURCES";
+import { resolveDisplayState } from "@/utils/displayState";
 import { numberFormatter } from "@/utils/timeUtils";
+import DownloadButton from "@/components/DownloadButton";
+import { buildDownloadFilename, toCsv } from "@/utils/downloadUtils";
 
-import DownloadIcon from "../assets/DownloadIcon.svg";
 import InfoIcon from "../assets/InfoIcon.svg";
 
 /**
@@ -198,10 +201,15 @@ function ExposureTimeAccountingApplet({
 }) {
   const [cardVisible, setCardVisible] = useState(true);
 
+  // useAppletState only works inside <AppletCard>, so resolve the state here.
+  const { state } = resolveDisplayState({ sources, required, loading });
+
+  // Gaps, overheads and fault all need the time-accounting calculation.
+  const accountingUnavailable = !sources?.[SOURCE.EXPOSURE_TIME_ACCOUNTING]?.ok;
+
   // Fault needs Almanac/accounting; missing status assumes zero weather loss.
   const faultUnavailable =
-    !sources?.[SOURCE.ALMANAC]?.ok ||
-    !sources?.[SOURCE.EXPOSURE_TIME_ACCOUNTING]?.ok;
+    !sources?.[SOURCE.ALMANAC]?.ok || accountingUnavailable;
   const faultUnavailableMessage = faultUnavailable
     ? ""
     : sources?.[SOURCE.OBS_STATUS]?.message ?? "";
@@ -245,24 +253,28 @@ function ExposureTimeAccountingApplet({
       value: onSkyTimeAccounting?.sum_visit_gap_without_filter_change ?? 0.0,
       color: COLOR_GAPS,
       label: "Inter-exposure time (same filter)",
+      unavailable: accountingUnavailable,
     },
     {
       name: "Overhead",
       value: onSkyTimeAccounting?.sum_overhead_without_filter_change ?? 0.0,
       color: COLOR_OVERHEAD,
       label: "Calculated overhead (slew and settle time, same filter)",
+      unavailable: accountingUnavailable,
     },
     {
       name: "Gaps (Filter)",
       value: onSkyTimeAccounting?.sum_visit_gap_with_filter_change ?? 0.0,
       color: COLOR_GAPS_FILTER_CHANGE,
       label: "Inter-exposure time (filter change)",
+      unavailable: accountingUnavailable,
     },
     {
       name: "Overhead (Filter)",
       value: onSkyTimeAccounting?.sum_overhead_with_filter_change ?? 0.0,
       color: COLOR_OVERHEAD_FILTER_CHANGE,
       label: "Calculated overhead (slew, settle and filter change time)",
+      unavailable: accountingUnavailable,
     },
     {
       name: "Fault (calculated)",
@@ -288,6 +300,45 @@ function ExposureTimeAccountingApplet({
     },
   ];
 
+  const { startDayobs, endDayobs, telescope } = useSearch({
+    from: "/time-accounting",
+  });
+
+  // Download each bar's duration, plus the time spent exposing. Unavailable
+  // values are left blank rather than shown as 0.
+  const handleDownload = () => {
+    const duration = (hours, unavailable = false) =>
+      unavailable ? "" : numberFormatter(hours, { nullReplacement: "" });
+    const rows = [
+      ...chartData
+        .filter((entry) => entry.name)
+        .map((entry) => ({
+          type: entry.name,
+          duration: duration(entry.value, entry.unavailable),
+        })),
+      {
+        type: "Exposing",
+        duration: duration(
+          totalExpTimeBetweenTwilights == null
+            ? null
+            : totalExpTimeBetweenTwilights / 3600,
+        ),
+      },
+    ];
+    return {
+      content: toCsv(rows, [
+        { key: "type", header: "Type" },
+        { key: "duration", header: "Duration (hours)" },
+      ]),
+      filename: buildDownloadFilename(
+        "exposure-time-accounting",
+        { telescope, startDayobs, endDayobs },
+        "csv",
+      ),
+      mimeType: "text/csv",
+    };
+  };
+
   return (
     <AppletCard
       title="Exposure Time Accounting"
@@ -306,17 +357,10 @@ function ExposureTimeAccountingApplet({
       }
       actions={
         <>
-          <Popover>
-            <PopoverTrigger
-              className="min-w-4 cursor-pointer"
-              aria-label="Download exposure time accounting data"
-            >
-              <img src={DownloadIcon} />
-            </PopoverTrigger>
-            <PopoverContent className="bg-black text-white text-sm border-yellow-700">
-              This is a placeholder for the download/export button.
-            </PopoverContent>
-          </Popover>
+          <DownloadButton
+            onDownload={handleDownload}
+            disabled={state !== "ready"}
+          />
           <Popover>
             <PopoverTrigger
               className="min-w-4 cursor-pointer"
