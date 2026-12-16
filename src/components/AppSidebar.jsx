@@ -93,7 +93,7 @@ export function AppSidebar({ ...props }) {
                     target="_blank"
                     href="https://community.lsst.org/c/support"
                   >
-                    LSST Community Forum
+                    Rubin Community Forum
                   </a>
                 </TooltipTrigger>
                 <TooltipContent side="top" className="max-w-xs">

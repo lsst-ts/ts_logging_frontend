@@ -11,11 +11,11 @@ test.describe("Scientific Nightly Digest — sidebar footer", () => {
 
   // The internal app has no such link; see
   // tests/e2e/mocked/shared/sidebar.spec.js.
-  test("links to the LSST Community Forum above the version", async ({
+  test("links to the Rubin Community Forum above the version", async ({
     page,
   }) => {
     const footer = page.locator("[data-slot='sidebar-footer']");
-    const link = footer.getByRole("link", { name: "LSST Community Forum" });
+    const link = footer.getByRole("link", { name: "Rubin Community Forum" });
 
     await expect(link).toHaveAttribute(
       "href",
@@ -31,7 +31,7 @@ test.describe("Scientific Nightly Digest — sidebar footer", () => {
   test("points at the forum's Support category on hover", async ({ page }) => {
     const link = page
       .locator("[data-slot='sidebar-footer']")
-      .getByRole("link", { name: "LSST Community Forum" });
+      .getByRole("link", { name: "Rubin Community Forum" });
     const tooltip = page.locator("[data-slot='tooltip-content']");
 
     await expect(tooltip).toHaveCount(0);
