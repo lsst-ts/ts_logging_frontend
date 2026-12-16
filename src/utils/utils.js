@@ -328,7 +328,8 @@ const mergeContextFeedSources = (rubinNightsRows, blockLookup) => {
  * Example: "MC_O_20260630_000015" -> "2026063000015"
  *
  * @param {string} name - Context Feed exposure name.
- * @returns {string} Formatted exposureId string, or original string if format isn't recognized.
+ * @returns {string} Formatted exposureId string, original string if format isn't recognizedr,
+ *    or an emptry string "" if name is not a string.
  */
 function formatContextFeedExposureId(name) {
   if (typeof name !== "string") return "";
@@ -355,7 +356,7 @@ function formatContextFeedExposureId(name) {
  * @param {string|number} params.obsStartTime - Exposure start timestamp (tai epoch ms)
  * @param {string} [params.telescope="Simonyi"] - Telescope name
  * @param {number} [params.windowSeconds=10] - Total window size in seconds around obsStartTime (default: 10s, i.e., ±5s)
- * @returns {string|null} Relative URL string to the Data Log view
+ * @returns {string|null} Relative URL string to the Data Log view for the given exposure or null if exposureId is not provided
  */
 const getDataLogUrl = ({
   exposureId,

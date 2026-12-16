@@ -13,7 +13,8 @@ import { formatCellValue, getDataLogUrl } from "@/utils/utils";
  * @param {string} [props.telescope="Simonyi"] - Telescope identifier.
  * @param {number} [props.windowSeconds=10] - Time window around the
  *   observation in seconds.
- *
+ * @returns {React.ReactNode} A link to the Data Log when an exposure ID is
+ *   available; otherwise the formatted exposure name.
  */
 
 export default function ContextFeedToDataLogLink({
