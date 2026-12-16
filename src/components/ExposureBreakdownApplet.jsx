@@ -336,7 +336,13 @@ function ExposureBreakdownApplet({
         <>
           <DownloadButton
             onDownload={handleDownload}
-            disabled={exposuresLoading || flagsLoading || groups.length === 0}
+            // Without flags, every exposure would be exported as unflagged.
+            disabled={
+              exposuresLoading ||
+              flagsLoading ||
+              flagsError ||
+              groups.length === 0
+            }
           />
           <Popover>
             <PopoverTrigger className="self-end min-w-4 cursor-pointer">

@@ -192,4 +192,16 @@ test.describe("Exposure Breakdown applet — download", () => {
       },
     ]);
   });
+
+  test("is disabled when the flags could not be fetched", async ({ page }) => {
+    await page.route("**/nightlydigest/api/exposure-flags*", (route) =>
+      route.abort(),
+    );
+    await page.goto(DIGEST_URL);
+
+    // The chart still renders without flags.
+    await expect(barLabels(page)).toHaveCount(2);
+    await expect(breakdownCard(page)).toContainText("Total exposure count: 6");
+    await expect(downloadButton(page)).toBeDisabled();
+  });
 });
