@@ -16,6 +16,7 @@ import AppletCard, {
   useAppletState,
 } from "@/components/AppletCard";
 import { SOURCE } from "@/constants/DATA_SOURCES";
+import { resolveDisplayState } from "@/utils/displayState";
 import { numberFormatter } from "@/utils/timeUtils";
 import DownloadButton from "@/components/DownloadButton";
 import { buildDownloadFilename, toCsv } from "@/utils/downloadUtils";
@@ -199,12 +200,16 @@ function ExposureTimeAccountingApplet({
   required = [],
 }) {
   const [cardVisible, setCardVisible] = useState(true);
-  const { state } = useAppletState();
+
+  // useAppletState only works inside <AppletCard>, so resolve the state here.
+  const { state } = resolveDisplayState({ sources, required, loading });
+
+  // Gaps, overheads and fault all need the time-accounting calculation.
+  const accountingUnavailable = !sources?.[SOURCE.EXPOSURE_TIME_ACCOUNTING]?.ok;
 
   // Fault needs Almanac/accounting; missing status assumes zero weather loss.
   const faultUnavailable =
-    !sources?.[SOURCE.ALMANAC]?.ok ||
-    !sources?.[SOURCE.EXPOSURE_TIME_ACCOUNTING]?.ok;
+    !sources?.[SOURCE.ALMANAC]?.ok || accountingUnavailable;
   const faultUnavailableMessage = faultUnavailable
     ? ""
     : sources?.[SOURCE.OBS_STATUS]?.message ?? "";
@@ -248,24 +253,28 @@ function ExposureTimeAccountingApplet({
       value: onSkyTimeAccounting?.sum_visit_gap_without_filter_change ?? 0.0,
       color: COLOR_GAPS,
       label: "Inter-exposure time (same filter)",
+      unavailable: accountingUnavailable,
     },
     {
       name: "Overhead",
       value: onSkyTimeAccounting?.sum_overhead_without_filter_change ?? 0.0,
       color: COLOR_OVERHEAD,
       label: "Calculated overhead (slew and settle time, same filter)",
+      unavailable: accountingUnavailable,
     },
     {
       name: "Gaps (Filter)",
       value: onSkyTimeAccounting?.sum_visit_gap_with_filter_change ?? 0.0,
       color: COLOR_GAPS_FILTER_CHANGE,
       label: "Inter-exposure time (filter change)",
+      unavailable: accountingUnavailable,
     },
     {
       name: "Overhead (Filter)",
       value: onSkyTimeAccounting?.sum_overhead_with_filter_change ?? 0.0,
       color: COLOR_OVERHEAD_FILTER_CHANGE,
       label: "Calculated overhead (slew, settle and filter change time)",
+      unavailable: accountingUnavailable,
     },
     {
       name: "Fault (calculated)",

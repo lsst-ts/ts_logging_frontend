@@ -180,6 +180,38 @@ test.describe("Exposure Time Accounting — download", () => {
 
     expect(durationsByType(rows)["Closed Dome"]).toBe("");
   });
+
+  test("leaves accounting durations blank when the calculation fails", async ({
+    page,
+  }) => {
+    await setupApiMocks(page, {
+      exposures: TIME_ACCOUNTING_EXPOSURES({
+        nightOnSkyAccounting: null,
+        timeAccountingError: "accounting boom",
+      }),
+    });
+    await page.goto(TIME_ACCOUNTING_URL);
+
+    const { rows } = await downloadCsv(page, downloadButton(page));
+
+    expect(durationsByType(rows)).toMatchObject({
+      Gaps: "",
+      Overhead: "",
+      "Gaps (Filter)": "",
+      "Overhead (Filter)": "",
+      "Fault (calculated)": "",
+      "Closed Dome": "2.00",
+      Exposing: "4.00",
+    });
+  });
+
+  test("is disabled while the data is loading", async ({ page }) => {
+    await setupApiMocks(page);
+    await page.route("**/nightlydigest/api/exposures*", () => {});
+    await page.goto(TIME_ACCOUNTING_URL);
+
+    await expect(downloadButton(page)).toBeDisabled();
+  });
 });
 
 test.describe("Exposure Time Accounting — availability warnings", () => {
@@ -235,6 +267,9 @@ test.describe("Exposure Time Accounting — fetch failure", () => {
     await expect(
       card.getByText("Exposure data could not be fetched."),
     ).toBeVisible({ timeout: 15000 });
+    await expect(
+      card.getByRole("button", { name: "Download CSV" }),
+    ).toBeDisabled();
     await expect(card.getByTestId(/^exposure-accounting-bar-/)).toHaveCount(0);
   });
 });

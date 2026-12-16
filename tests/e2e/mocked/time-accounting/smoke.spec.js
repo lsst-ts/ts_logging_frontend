@@ -277,6 +277,26 @@ test.describe("Time Accounting — fetch errors", () => {
       page.getByText(/Exposure data could not be fetched/),
     ).toBeVisible();
   });
+
+  test("disables the breakdown download when observatory status fails", async ({
+    page,
+  }) => {
+    await setupApiMocks(page);
+    await page.route("**/nightlydigest/api/obs-status*", (route) =>
+      route.abort(),
+    );
+    await page.goto(TIME_ACCOUNTING_URL);
+
+    const card = page
+      .getByTestId("applet-card")
+      .filter({ hasText: "Detailed Breakdown of Observatory States" });
+    await expect(
+      card.getByText("Observatory Status data could not be fetched."),
+    ).toBeVisible({ timeout: 15000 });
+    await expect(
+      card.getByRole("button", { name: "Download CSV" }),
+    ).toBeDisabled();
+  });
 });
 
 test.describe("Time Accounting — no availability", () => {

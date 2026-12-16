@@ -18,6 +18,7 @@ import {
   buildBreakdownDownloadData,
   buildObservatoryStatusBreakdown,
 } from "@/utils/obsStatusBreakdownUtils";
+import { resolveDisplayState } from "@/utils/displayState";
 import { buildDownloadFilename, toCsv } from "@/utils/downloadUtils";
 
 import InfoIcon from "../assets/InfoIcon.svg";
@@ -76,7 +77,9 @@ function ObservatoryStatusBreakdownApplet({
   selected = null,
 }) {
   const [tableVisible, setTableVisible] = useState(true);
-  const { state } = useAppletState();
+
+  // useAppletState only works inside <AppletCard>, so resolve the state here.
+  const { state } = resolveDisplayState({ sources, required, loading });
 
   const breakdown = useMemo(
     () =>
