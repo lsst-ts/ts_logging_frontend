@@ -54,6 +54,25 @@ errors, exposures, AUTOLOG and Narrative Log entries) in a `DataTable` with the 
 `VisitMaps.jsx`: an interactive sky map of the night's visits, a Bokeh
 document rendered by `BokehPlot`. Reads `multi-night-visit-maps`.
 
+### Time Accounting (`/time-accounting`)
+
+`TimeAccounting.jsx`: how the time in the selected nights was spent. Not
+available in the [Scientific Nightly Digest](snd.md).
+
+| Section | Components | Endpoints |
+|---|---|---|
+| Observatory status timeline | `ObservatoryStatusTimelineApplet` | `obs-status`, `almanac` |
+| Time in each state, accumulated per night and across nights | `ObservatoryStatusCumulativeApplet` (used twice) | `obs-status`, `almanac`, `exposures` |
+| Narrative Log entries with fault time loss | `NarrativeLogApplet` | `narrative-log` |
+| Detailed breakdown of observatory states | `ObservatoryStatusBreakdownApplet` | `obs-status`, `almanac`, `exposures` |
+| Exposure time accounting | `ExposureTimeAccountingApplet` | `exposures`, `almanac`, `obs-status` |
+
+`exposures` supplies the dome-open times and on-sky overheads as well as the
+exposures themselves. The row selected in the breakdown table is kept in the
+URL as `selectedBreakdown`. The definitions behind the exposure time
+accounting figures are in
+[exposure_time_accounting.rst](exposure_time_accounting.rst).
+
 ---
 
 ## 2. Time ranges

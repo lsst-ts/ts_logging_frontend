@@ -23,8 +23,8 @@ It is a React app built with Vite.
   and releasing.
 - [Scientific Nightly Digest](doc/snd.md): the public variant, its data and
   its deployment.
-- [Time accounting](doc/time_accounting.rst): definitions behind the time
-  accounting figures.
+- [Exposure time accounting](doc/exposure_time_accounting.rst): definitions
+  behind the exposure time accounting figures.
 - [Version history](doc/version_history.rst)
 - [Scripts](scripts/README.rst): release and deployment scripts.
 
