@@ -302,17 +302,12 @@ function ObservingConditionsBody({
   // Lock the target point on right-click so moving to the menu doesn't change it
   const [contextMenuPoint, setContextMenuPoint] = useState(null);
 
-  // Update hovered point state as the tooltip payload changes
-  const handleTooltipPointChange = useCallback((point) => {
-    setHoveredTooltipPoint(point);
-  }, []);
-
   // Freeze the active tooltip point when opening the context menu
-  const handleChartContextMenu = useCallback(() => {
+  const handleChartContextMenu = () => {
     if (hoveredTooltipPoint) {
       setContextMenuPoint(hoveredTooltipPoint);
     }
-  }, [hoveredTooltipPoint]);
+  };
 
   // Router and search params for context menu navigation
   const search = useSearch({ from: "/" });
@@ -917,7 +912,7 @@ function ObservingConditionsBody({
                     <CustomTooltip
                       {...props}
                       xDomain={xDomain}
-                      onPointChange={handleTooltipPointChange}
+                      onPointChange={setHoveredTooltipPoint}
                     />
                   )}
                   cursor={{ strokeDasharray: "3 3", stroke: "#ffffff" }}
