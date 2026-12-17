@@ -322,6 +322,10 @@ const ObservingConditionsAppletDot = ({
   color,
   r = 2,
   opacity = 1,
+  onMouseEnter,
+  onMouseLeave,
+  onClick,
+  onContextMenu,
 }) => {
   if (cx == null || cy == null) return null;
 
@@ -362,6 +366,10 @@ const ObservingConditionsAppletDot = ({
       r={r}
       fill={fill}
       style={{ pointerEvents: "all" }}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+      onClick={onClick}
+      onContextMenu={onContextMenu}
     />
   );
 };

@@ -1,0 +1,44 @@
+[
+  {
+    "exposure_id": 100001,
+    "exposure_name": "MC_O_20260101_000001",
+    "day_obs": 20260101,
+    "obs_start": "2026-01-01T13:00:00.000",
+    "band": "r",
+    "seq_num": 1,
+    "science_program": "BLOCK-1",
+    "observation_reason": "science",
+    "can_see_sky": true,
+    "psf_sigma_median": 1.8,
+    "pixel_scale_median": 0.2,
+    "zero_point_median": 28.2
+  },
+  {
+    "exposure_id": 100002,
+    "exposure_name": "MC_O_20260101_000002",
+    "day_obs": 20260101,
+    "obs_start": "2026-01-01T15:00:00.000",
+    "band": "r",
+    "seq_num": 2,
+    "science_program": "BLOCK-1",
+    "observation_reason": "science",
+    "can_see_sky": true,
+    "psf_sigma_median": 2.0,
+    "pixel_scale_median": 0.2,
+    "zero_point_median": 28.5
+  },
+  {
+    "exposure_id": 100003,
+    "exposure_name": "MC_O_20260101_000003",
+    "day_obs": 20260101,
+    "obs_start": "2026-01-01T17:00:00.000",
+    "band": "r",
+    "seq_num": 3,
+    "science_program": "BLOCK-1",
+    "observation_reason": "science",
+    "can_see_sky": true,
+    "psf_sigma_median": 1.9,
+    "pixel_scale_median": 0.2,
+    "zero_point_median": 28.7
+  }
+]
