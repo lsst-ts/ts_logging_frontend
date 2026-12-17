@@ -1,5 +1,9 @@
 import { SOURCE } from "@/constants/DATA_SOURCES";
 import { isScientificNightlyDigest } from "./appConfig";
+import {
+  getLastModifiedGeneration,
+  recordLastModified,
+} from "@/stores/lastModifiedStore";
 
 const httpProtocol = window.location.protocol;
 const host = window.location.host;
@@ -67,11 +71,20 @@ const backendLocation =
  * @function fetchData
  * @param {string} url - The endpoint URL to fetch data from.
  * @param {AbortController} abortController - The AbortController used to signal cancellation of the fetch.
+ * @param {Object} [options] - Optional parameters.
+ * @param {boolean} [options.trackLastModified=true] - Whether the response's `Last-Modified`
+ * header counts towards the "Last data update" time shown in the sidebar (Scientific
+ * Nightly Digest only). Disable it for requests that are not page data.
  * @returns {Promise<any>} Resolves with the parsed JSON response data if successful.
  * @throws {Error} Throws if the response is not OK. If aborted, an `AbortError` is thrown
  * and should be handled by the caller.
  */
-const fetchData = async (url, abortController) => {
+const fetchData = async (
+  url,
+  abortController,
+  { trackLastModified = true } = {},
+) => {
+  const generation = getLastModifiedGeneration();
   const res = await fetch(url, {
     method: "GET",
     headers: {
@@ -87,6 +100,11 @@ const fetchData = async (url, abortController) => {
     throw error;
   }
   const data = await res.json();
+  // Only the SND serves static files, whose Last-Modified header is when the
+  // data was generated.
+  if (isScientificNightlyDigest && trackLastModified) {
+    recordLastModified(res.headers.get("Last-Modified"), generation);
+  }
   return data;
 };
 
@@ -463,7 +481,9 @@ const fetchContextFeedFromRubinNights = async (start, end, abortController) => {
 const fetchBackendVersion = async (abortController) => {
   const url = buildBackendURL(SOURCE.BACKEND_VERSION);
   try {
-    const data = await fetchData(url, abortController);
+    const data = await fetchData(url, abortController, {
+      trackLastModified: false,
+    });
     return data.version;
   } catch (err) {
     if (err.name !== "AbortError") {
