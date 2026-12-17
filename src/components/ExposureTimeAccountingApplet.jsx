@@ -169,7 +169,7 @@ function ExposureTimeAccountingBody({
  * Exposure time accounting logic for night analysis.
  *
  * Full documentation:
- *   - doc/time_accounting.rst
+ *   - doc/exposure_time_accounting.rst
  *
  * See "Definitions and Assumptions for Exposure Time Accounting"
  * for detailed rules used in this component.
